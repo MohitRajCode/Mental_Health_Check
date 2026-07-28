@@ -1,3 +1,5 @@
+import os
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 import joblib
@@ -32,14 +34,23 @@ class PredictionRequest(BaseModel):
 
 app = FastAPI()
 
-# The Vite frontend runs on a different local origin (usually port 5173),
-# so browsers need this permission before they can call the API on port 8000.
+# Add any custom frontend domains on Render as a comma-separated
+# CORS_ALLOW_ORIGINS value. Vercel preview and production domains are allowed
+# through the regular expression below.
+configured_origins = [
+    origin.strip()
+    for origin in os.getenv("CORS_ALLOW_ORIGINS", "").split(",")
+    if origin.strip()
+]
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "http://localhost:5173",
         "http://127.0.0.1:5173",
+        *configured_origins,
     ],
+    allow_origin_regex=r"https://([a-z0-9-]+\.)*vercel\.app",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
