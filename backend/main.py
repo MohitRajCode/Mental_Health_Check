@@ -34,27 +34,18 @@ class PredictionRequest(BaseModel):
 
 app = FastAPI()
 
-# Add any custom frontend domains on Render as a comma-separated
-# CORS_ALLOW_ORIGINS value. Vercel preview and production domains are allowed
-# through the regular expression below.
-configured_origins = [
-    origin.strip()
-    for origin in os.getenv("CORS_ALLOW_ORIGINS", "").split(",")
-    if origin.strip()
-]
-
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-        *configured_origins,
-    ],
-    allow_origin_regex=r"https://([a-z0-9-]+\.)*vercel\.app",
-    allow_credentials=True,
+    allow_origins=["*"],
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+@app.options("/{full_path:path}")
+def options_handler(full_path: str):
+    return {}
+
 
 model = joblib.load("Mental_Health_Model.pkl")
 
