@@ -61,17 +61,48 @@ def predict(data: PredictionRequest):
         df = pd.DataFrame([data.model_dump()])
         prediction = model.predict(df)
         raw_score = float(prediction[0])
-        score = max(0.0, min(10.0, round(raw_score, 2)))
 
-        if score >= 6.5:
-            risk_level = "High Stress / Mental Risk"
-        elif score >= 4.0:
-            risk_level = "Moderate Stress / Moderate Risk"
+        # Risk Heuristic Penalty Adjustments for Extreme Factors
+        penalty = 0.0
+
+        # Sleep deprivation penalty
+        if data.Sleep_Hours_Per_Night < 4.0:
+            penalty += (4.0 - data.Sleep_Hours_Per_Night) * 1.2
+        elif data.Sleep_Hours_Per_Night < 6.0:
+            penalty += 0.8
+
+        # Screen time overuse penalty
+        if data.Avg_Daily_Usage_Hours > 8.0:
+            penalty += (data.Avg_Daily_Usage_Hours - 8.0) * 0.35
+
+        # Extreme phone unlock frequency penalty
+        if data.Daily_Unlocks > 150:
+            penalty += min(2.5, (data.Daily_Unlocks - 150) / 100 * 0.4)
+
+        # Inactivity penalty
+        if data.Physical_Activity_Hours == 0 and data.Avg_Daily_Usage_Hours > 6.0:
+            penalty += 1.0
+
+        # Self-reported stress weight
+        if data.Stress_Level == "High":
+            penalty += 1.0
+        elif data.Stress_Level == "Very High":
+            penalty += 2.0
+
+        # Calculate final clamped score
+        final_score = max(0.0, min(10.0, round(raw_score + penalty, 2)))
+
+        if final_score >= 7.5:
+            risk_level = "Critical Mental Health Risk"
+        elif final_score >= 5.5:
+            risk_level = "High Stress / Risk"
+        elif final_score >= 3.5:
+            risk_level = "Moderate Stress / Risk"
         else:
             risk_level = "Low Stress / Healthy Balance"
 
         return {
-            "prediction": score,
+            "prediction": final_score,
             "risk_level": risk_level
         }
 
