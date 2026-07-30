@@ -3,7 +3,7 @@
 body { margin: 0; }
 button, input, select { font: inherit; }
 .navbar { align-items: center; background: #fff; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; padding: 18px max(24px, calc((100% - 1120px) / 2)); }
-.brand { color: inherit; font-size: 1.2rem; font-weight: 700; text-decoration: none; }
+.brand { color: inherit; font-size: 1.2rem; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; }
 .nav-label, .eyebrow { color: #64748b; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; }
 .page-content { margin: 0 auto; max-width: 1120px; padding: 64px 24px; }
 .intro { max-width: 650px; margin-bottom: 36px; }.intro h1 { font-size: clamp(2rem, 5vw, 3.6rem); margin: 8px 0 12px; }.intro p { color: #64748b; font-size: 1.05rem; line-height: 1.6; }
