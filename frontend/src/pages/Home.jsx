@@ -22,7 +22,7 @@ export default function Home() {
       })
       const data = await response.json()
       if (!response.ok || data.error) throw new Error(data.error || 'Prediction request failed.')
-      setResult(data.prediction)
+      setResult(data)
     } catch (requestError) {
       setError(requestError.message || 'Unable to reach the prediction service.')
     } finally {

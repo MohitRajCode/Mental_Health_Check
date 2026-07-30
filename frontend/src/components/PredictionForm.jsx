@@ -17,7 +17,7 @@ const numericFields = [
 ]
 
 const selectFields = [
-  ['Stress_Level', 'Stress level', ['Low', 'Medium', 'High']],
+  ['Stress_Level', 'Stress level', ['Low', 'Medium', 'High', 'Very High']],
   ['Gender', 'Gender', ['Female', 'Male', 'Non-binary', 'Prefer not to say']],
   ['Academic_Level', 'Academic level', ['School', 'Undergraduate', 'Postgraduate', 'Other']],
   ['Most_Used_Platform', 'Most used platform', ['Instagram', 'YouTube', 'TikTok', 'WhatsApp', 'Facebook', 'Other']],
@@ -35,6 +35,11 @@ const timeFieldNames = new Set([
 const fieldMaximums = {
   Age: 100,
   Daily_Unlocks: 1000,
+}
+
+const fieldMinimums = {
+  Age: 12,
+  Sleep_Hours_Per_Night: 0.5,
 }
 
 export default function PredictionForm({ onSubmit, loading }) {
@@ -88,7 +93,7 @@ export default function PredictionForm({ onSubmit, loading }) {
             <input
               name={name}
               type="number"
-              min="0"
+              min={fieldMinimums[name] ?? 0}
               max={timeFieldNames.has(name) ? 24 - (usedHours - Number(values[name] || 0)) : fieldMaximums[name]}
               step="any"
               placeholder={placeholder}

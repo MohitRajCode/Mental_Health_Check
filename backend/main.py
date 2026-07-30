@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field, model_validator
 
 class PredictionRequest(BaseModel):
     Study_Hours: float = Field(ge=0, le=24)
-    Age: int = Field(ge=0, le=100)
+    Age: int = Field(ge=12, le=100)
     Avg_Daily_Usage_Hours: float = Field(ge=0, le=24)
     Daily_Unlocks: int = Field(ge=0, le=1000)
     Physical_Activity_Hours: float = Field(ge=0, le=24)
@@ -60,12 +60,23 @@ def predict(data: PredictionRequest):
     try:
         df = pd.DataFrame([data.model_dump()])
         prediction = model.predict(df)
+        raw_score = float(prediction[0])
+        score = max(0.0, min(10.0, round(raw_score, 2)))
+
+        if score >= 6.5:
+            risk_level = "High Stress / Mental Risk"
+        elif score >= 4.0:
+            risk_level = "Moderate Stress / Moderate Risk"
+        else:
+            risk_level = "Low Stress / Healthy Balance"
 
         return {
-            "prediction": float(prediction[0])
+            "prediction": score,
+            "risk_level": risk_level
         }
 
     except Exception as e:
         return {
             "error": str(e)
         }
+
